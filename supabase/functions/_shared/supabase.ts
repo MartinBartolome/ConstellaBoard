@@ -158,7 +158,7 @@ export async function countUsage(
 export function countsForUsage(origin: string | null): boolean {
   if (!origin) return false
   try {
-    return new URL(origin).hostname.endsWith('.github.io')
+    return new globalThis.URL(origin).hostname.endsWith('.github.io')
   } catch {
     return false
   }

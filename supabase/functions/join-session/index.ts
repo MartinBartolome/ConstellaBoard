@@ -5,7 +5,7 @@
 import { HttpError, SESSION_ID, TOKEN, json, readJson, serve, str } from '../_shared/http.ts'
 import { hashAccessCode, sha256Hex, timingSafeEqual } from '../_shared/crypto.ts'
 import {
-  admin, broadcastControl, ipBucket, loadSession, publicParticipant, publicSession, rateLimit, requireUser, touchActivity,
+  admin, broadcastControl, countUsage, ipBucket, loadSession, publicParticipant, publicSession, rateLimit, requireUser, touchActivity,
   type ParticipantRow,
 } from '../_shared/supabase.ts'
 import { COACH_PERMISSIONS, normalizePermissions } from '../_shared/domain/permissions.ts'
@@ -73,6 +73,7 @@ serve(async (req) => {
       .single()
     if (error) throw error
     p = data as ParticipantRow
+    await countUsage(role === 'coach' ? 'beitritt_coach' : 'beitritt_teilnehmer')
     await broadcastControl(sessionId, { type: 'participants-changed' })
   }
   await touchActivity(sessionId)

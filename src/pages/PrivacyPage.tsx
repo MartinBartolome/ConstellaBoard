@@ -37,6 +37,10 @@ export function PrivacyPage() {
               <li>Keine Gesprächsprotokolle, Audio- oder Videoaufnahmen.</li>
               <li>Keine Tracking-, Analyse- oder Werbedienste, keine Cookies zu Werbezwecken, keine externen Schriften.</li>
               <li>
+                Für eine einfache Nutzungsstatistik zählt ConstellaBoard pro Tag nur, wie oft Seiten aufgerufen, Sitzungen erstellt und Sitzungen
+                beigetreten wurden, samt letztem Zeitpunkt. Dabei werden keine IP-Adressen, Kennungen, Cookies oder Inhalte gespeichert.
+              </li>
+              <li>
                 Die gewählte 3D-Umgebung und das Brett bleiben nur in deinem Browser. Das Vorlesen von Sätzen nutzt ausschliesslich Stimmen, die
                 auf deinem Gerät installiert sind – der Text verlässt das Gerät dafür nicht.
               </li>

@@ -1,0 +1,48 @@
+name: Zugriffsstatistik
+
+# Manuell starten: Actions → Zugriffsstatistik → Run workflow.
+# Zeigt die anonymen Tageszähler der letzten Tage in der Zusammenfassung.
+on:
+  workflow_dispatch:
+    inputs:
+      tage:
+        description: 'Wie viele Tage anzeigen'
+        default: '30'
+        required: true
+
+permissions:
+  contents: read
+
+env:
+  SUPABASE_PROJECT_REF: jkoricufhaqemnqgpneo
+
+jobs:
+  stats:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Zahlen abfragen
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          TAGE: ${{ inputs.tage }}
+        run: |
+          set -euo pipefail
+          if [ -z "$SUPABASE_ACCESS_TOKEN" ]; then echo "::error::Secret SUPABASE_ACCESS_TOKEN fehlt"; exit 1; fi
+          case "$TAGE" in ''|*[!0-9]*) echo "::error::Tage muss eine Zahl sein"; exit 1;; esac
+          query() {
+            jq -n --arg q "$1" '{query: $q}' | curl -sS --fail-with-body \
+              -X POST "https://api.supabase.com/v1/projects/$SUPABASE_PROJECT_REF/database/query" \
+              -H "Authorization: Bearer $SUPABASE_ACCESS_TOKEN" -H 'Content-Type: application/json' --data @-
+          }
+          last=$(query "select to_char(max(last_at) at time zone 'Europe/Zurich', 'DD.MM.YYYY HH24:MI') as z from private.usage_daily")
+          rows=$(query "select * from private.usage_overview where tag > (now() at time zone 'Europe/Zurich')::date - $TAGE")
+          {
+            echo "## Zugriffsstatistik ConstellaBoard"
+            echo
+            echo "**Zuletzt genutzt:** $(echo "$last" | jq -r '.[0].z // "noch nie"') (Zeit Schweiz)"
+            echo
+            echo "| Tag | Seitenaufrufe | davon Sitzungslinks | davon lokales Brett | Sitzungen erstellt | Beitritte Klienten | zuletzt |"
+            echo "|---|---:|---:|---:|---:|---:|---|"
+            echo "$rows" | jq -r '.[] | "| \(.tag) | \(.seitenaufrufe) | \(.aufrufe_sitzungslink) | \(.aufrufe_lokales_brett) | \(.sitzungen_erstellt) | \(.beitritte_klienten) | \(.zuletzt) |"'
+            echo
+            echo "_Anonyme Tageszähler ohne IP-Adressen oder Kennungen._"
+          } | tee -a "$GITHUB_STEP_SUMMARY"

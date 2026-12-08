@@ -1,14 +1,16 @@
-import { lazy, Suspense } from 'react'
+import { lazy, Suspense, useEffect } from 'react'
 import { useLocation } from './lib/router'
 import { HomePage } from './pages/HomePage'
 import { PrivacyPage } from './pages/PrivacyPage'
 import { NotFoundPage } from './pages/NotFoundPage'
+import { recordVisit } from './lib/visit'
 
 const LocalBoardPage = lazy(() => import('./pages/LocalBoardPage').then((m) => ({ default: m.LocalBoardPage })))
 const SessionPage = lazy(() => import('./pages/SessionPage').then((m) => ({ default: m.SessionPage })))
 
 export function App() {
   const { path } = useLocation()
+  useEffect(() => recordVisit(path), [path])
   let page: React.ReactNode
   const session = /^\/s\/([A-Za-z0-9_-]{8,64})\/?$/.exec(path)
   if (path === '/') page = <HomePage />

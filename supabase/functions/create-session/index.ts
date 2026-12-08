@@ -4,7 +4,7 @@
  */
 import { HttpError, json, readJson, serve } from '../_shared/http.ts'
 import { deriveParticipantToken, hashAccessCode, randomToken, sha256Hex } from '../_shared/crypto.ts'
-import { admin, ipBucket, rateLimit, requireUser } from '../_shared/supabase.ts'
+import { admin, countUsage, ipBucket, rateLimit, requireUser } from '../_shared/supabase.ts'
 import { DEFAULT_PARTICIPANT_PERMISSIONS, normalizePermissions } from '../_shared/domain/permissions.ts'
 import { emptyBoard } from '../_shared/domain/types.ts'
 
@@ -50,5 +50,6 @@ serve(async (req) => {
     await admin.from('sessions').delete().eq('id', sessionId)
     throw e2 ?? e3
   }
+  await countUsage('sitzung_erstellt')
   return json(req, { sessionId, coachToken, participantToken, expiresAt }, 201)
 })

@@ -58,3 +58,12 @@ cp .env.example .env.local     # optional, für Live-Sitzungen
 npm run dev
 npm run sync:shared            # nach Änderungen an src/domain/* (Kopie für Edge Functions)
 ```
+
+## 5. Zugriffsstatistik
+
+Die App zählt anonym pro Tag: Seitenaufrufe (Start, lokales Brett, Sitzungslink, Datenschutz), erstellte Sitzungen und Beitritte (Coach/Klient), jeweils mit letztem Zeitpunkt. Keine IP-Adressen, Kennungen oder Inhalte; die Zahlen bleiben auch nach dem Löschen von Sitzungen erhalten. Tabelle: `private.usage_daily` (Migration `20261208100000_usage_stats.sql`).
+
+Ansehen:
+
+- **GitHub:** Actions → «Zugriffsstatistik» → *Run workflow*. Die Tabelle steht in der Zusammenfassung des Laufs.
+- **Supabase SQL Editor:** `select * from private.usage_overview;`

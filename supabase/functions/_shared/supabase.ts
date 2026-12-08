@@ -137,3 +137,12 @@ export function publicSession(s: SessionRow) {
     hasAccessCode: !!s.access_code_hash,
   }
 }
+
+/** Anonymer Tageszähler (keine Personendaten). Fehler werden ignoriert. */
+export async function countUsage(event: 'sitzung_erstellt' | 'beitritt_coach' | 'beitritt_teilnehmer'): Promise<void> {
+  try {
+    await admin.rpc('record_usage', { p_event: event })
+  } catch {
+    // Statistik darf nie eine Anfrage scheitern lassen
+  }
+}

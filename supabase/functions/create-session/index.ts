@@ -50,6 +50,6 @@ serve(async (req) => {
     await admin.from('sessions').delete().eq('id', sessionId)
     throw e2 ?? e3
   }
-  await countUsage('sitzung_erstellt')
+  await countUsage(req, 'sitzung_erstellt')
   return json(req, { sessionId, coachToken, participantToken, expiresAt }, 201)
 })

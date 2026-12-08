@@ -138,11 +138,28 @@ export function publicSession(s: SessionRow) {
   }
 }
 
-/** Anonymer Tageszähler (keine Personendaten). Fehler werden ignoriert. */
-export async function countUsage(event: 'sitzung_erstellt' | 'beitritt_coach' | 'beitritt_teilnehmer'): Promise<void> {
+/**
+ * Anonymer Tageszähler (keine Personendaten). Fehler werden ignoriert.
+ * Anfragen von localhost (Entwicklung, automatische Live-Tests) oder ohne Origin zählen nicht.
+ */
+export async function countUsage(
+  req: Request,
+  event: 'sitzung_erstellt' | 'beitritt_coach' | 'beitritt_teilnehmer',
+): Promise<void> {
+  if (!countsForUsage(req.headers.get('origin'))) return
   try {
     await admin.rpc('record_usage', { p_event: event })
   } catch {
     // Statistik darf nie eine Anfrage scheitern lassen
+  }
+}
+
+/** Gezählt wird nur, was von der veröffentlichten Seite (GitHub Pages) kommt. */
+export function countsForUsage(origin: string | null): boolean {
+  if (!origin) return false
+  try {
+    return new globalThis.URL(origin).hostname.endsWith('.github.io')
+  } catch {
+    return false
   }
 }

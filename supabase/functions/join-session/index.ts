@@ -73,7 +73,7 @@ serve(async (req) => {
       .single()
     if (error) throw error
     p = data as ParticipantRow
-    await countUsage(role === 'coach' ? 'beitritt_coach' : 'beitritt_teilnehmer')
+    await countUsage(req, role === 'coach' ? 'beitritt_coach' : 'beitritt_teilnehmer')
     await broadcastControl(sessionId, { type: 'participants-changed' })
   }
   await touchActivity(sessionId)
